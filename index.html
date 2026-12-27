@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#087a35">
+  <meta name="description" content="Discover products from independent stores and shop with LinkAm.">
+  <title>LinkAm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+  <div class="announcement">
+    <p>Discover great products from stores on LinkAm <span aria-hidden="true">✦</span> Shop local. Grow together.</p>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="LinkAm home">
+      <img src="img/LinkAm Partnership Delivery Logo.png" width="50px">
+      <span>Link<span>Am</span></span>
+    </a>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a class="active" href="index.html">Home</a>
+      <a href="#featured-products">Shop</a>
+      <a href="#stores">Stores</a>
+      <a href="#how-it-works">How it works</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="nav-vendor" href="vendorAdmin.html">Create a Store <span>↗</span></a>
+      <button class="account-link" title="Accounts" onclick="showMethods()"><img src="img/user.png" width="20px"></button>
+      <div id="signInMethods" class="signInMethods">
+        <p>Sign in as a:</p>
+        <ul>
+          <li><a href="vendorAdmin.html" class="signInMethods1">Vendor Admin</a></li>
+          <br>
+          <li><a href="deliveryPartner.html" class="signInMethods2">Delivery Partner</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero section-wrap">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Welcome to LinkAm</span>
+        <h1>Everything you need,<br>from stores you can <em>trust.</em></h1>
+        <p class="hero-description">Discover products from independent businesses, shop your favourite stores and enjoy a simpler way to buy online.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#featured-products">Explore products <span><img src="img/fast-forward.png" width="25px"></span></a>
+          <a class="button button-outline" href="#stores">Explore stores</a>
+        </div>
+        <div class="hero-promises">
+          <span><b>✓</b> Independent stores</span>
+          <span><b>✓</b> Easy discovery</span>
+          <span><b>✓</b> Direct store links</span>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-label="LinkAm marketplace delivery illustration">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="art-bubble bubble-top">SHOP<br><strong>SMARTER</strong></div>
+        <div class="art-phone">
+          <div class="phone-speaker"></div>
+          <div class="phone-brand">LinkAm<span>●</span></div>
+          <div class="phone-greeting">Hello there 👋</div>
+          <div class="phone-search">⌕ &nbsp; Find something you love</div>
+          <div class="phone-categories">
+            <span>🥬</span><span>👟</span><span>📱</span>
+          </div>
+          <div class="phone-lines"><i></i><i></i><i></i></div>
+        </div>
+        <div class="delivery-person">
+          <div class="person-head"></div>
+          <div class="person-body"><span>LinkAm</span></div>
+        </div>
+        <div class="delivery-box box-one">LinkAm</div>
+        <div class="delivery-box box-two"></div>
+        <div class="art-caption"><span class="caption-icon">✓</span><span><strong>One marketplace</strong><small>Many stores. More choice.</small></span></div>
+      </div>
+    </section>
+
+    <section class="category-strip section-wrap" aria-label="Popular categories">
+      <a href="#featured-products"><span><img src="img/shopping-bag.png" width="50px"></span>Groceries</a>
+      <a href="#featured-products"><span><img src="img/brand.png" width="50px"></span>Fashion</a>
+      <a href="#featured-products"><span><img src="img/electronic-devices.png" width="50px"></span>Electronics</a>
+      <a href="#featured-products"><span><img src="img/living-room.png" width="50px"></span>Home & Living</a>
+      <a href="#featured-products"><span>✨</span>Beauty</a>
+      <a href="#featured-products"><span><img src="img/sports.png" width="50px"></span>Sports</a>
+      <a href="#featured-products" class="category-all"><span>＋</span>Explore all</a>
+    </section>
+
+    <section class="section-wrap section-block" id="stores">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">FIND YOUR FAVOURITES</span>
+          <h2>Explore popular stores</h2>
+          <p>Discover businesses and browse what they have to offer.</p>
+        </div>
+        <a class="text-link" href="#stores">View all stores</a>
+      </div>
+      <div class="store-grid" id="storeGrid" aria-live="polite">
+        <div class="loading-card">Loading LinkAm stores…</div>
+      </div>
+      <p class="section-note" id="storeNote">Stores published on LinkAm will appear here automatically.</p>
+    </section>
+
+    <section class="promo-grid section-wrap">
+      <article class="promo-card promo-green">
+        <div><span class="promo-label">DISCOVER MORE</span><h3>Find something<br>you’ll love.</h3><p>Explore products from different businesses in one place.</p><a href="#featured-products">Start exploring →</a></div>
+        <div class="promo-symbol" aria-hidden="true">✳</div>
+      </article>
+      <article class="promo-card promo-light">
+        <div><span class="promo-label">FOR BUSINESS OWNERS</span><h3>Take your business<br>online with LinkAm.</h3><p>Create a store and connect with more customers.</p><a href="vendorAdmin.html">Create your store</a></div>
+        <div class="promo-store-icon" aria-hidden="true">▤</div>
+      </article>
+    </section>
+
+    <section class="section-wrap section-block" id="featured-products">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">HANDPICKED FOR YOU</span>
+          <h2>Featured products</h2>
+          <p>Explore products recently added by LinkAm stores.</p>
+        </div>
+        <label class="search-box" for="productSearch">
+          <span aria-hidden="true">⌕</span>
+          <input id="productSearch" type="search" placeholder="Search products or stores…" autocomplete="off">
+        </label>
+      </div>
+      <div class="product-grid" id="productGrid" aria-live="polite">
+        <div class="loading-card">Loading products…</div>
+      </div>
+      <p class="section-note" id="productNote">Select any product to visit the store selling it.</p>
+    </section>
+
+    <section class="how-section" id="how-it-works">
+      <div class="section-wrap">
+        <div class="section-heading centered-heading">
+          <div><span class="eyebrow">SIMPLE FROM START TO FINISH</span><h2>Shopping made straightforward</h2><p>Discover a store, find what you need and connect directly with the business.</p></div>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card"><span class="step-number">01</span><div class="step-icon">⌕</div><h3>Discover</h3><p>Explore stores and browse products across the LinkAm marketplace.</p></article>
+          <article class="step-card"><span class="step-number">02</span><div class="step-icon">▣</div><h3>Choose</h3><p>Open a product or store to learn more about what is available.</p></article>
+          <article class="step-card"><span class="step-number">03</span><div class="step-icon">🛍</div><h3>Connect</h3><p>Continue to the store's page to place your order.</p></article>
+          <article class="step-card"><span class="step-number">04</span><div class="step-icon">✓</div><h3>Enjoy</h3><p>Follow the store's ordering and delivery instructions.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap business-cta">
+      <div class="business-cta-copy">
+        <span class="eyebrow eyebrow-light">GROW WITH LINKAM</span>
+        <h2>Your business deserves<br>a bigger audience.</h2>
+        <p>Create your own LinkAm store, showcase your products and make it easier for customers to find you.</p>
+        <a class="button button-white" href="vendorAdmin.html">Create your store <span>→</span></a>
+      </div>
+      <div class="business-cta-art" aria-hidden="true"><div class="cta-shop">L</div><div class="cta-box"></div><div class="cta-spark">✦</div></div>
+    </section>
+
+    <section class="section-wrap partner-strip" id="delivery-partner">
+      <div class="partner-icon">🤝</div>
+      <div><span class="eyebrow">DELIVERY BUSINESSES</span><h2>Want to deliver with LinkAm?</h2><p>Join the LinkAm delivery partner network and grow your delivery business.</p></div>
+      <a class="button button-outline" href="deliveryPartner.html">Become a delivery partner <span>→</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="section-wrap footer-main">
+      <div class="footer-about">
+        <a class="brand footer-brand" href="index.html"><span class="brand-mark">L<span>↗</span></span><span>Link<span>Am</span></span></a>
+        <p>Connecting customers, independent businesses and delivery partners in one marketplace.</p>
+      </div>
+      <div class="footer-column"><h3>Explore</h3><a href="#stores">Stores</a><a href="#featured-products">Products</a><a href="#how-it-works">How it works</a></div>
+      <div class="footer-column"><h3>For business</h3><a href="vendorAdmin.html">Create a store</a><a href="vendorAdmin.html">Vendor Admin</a><a href="#delivery-partner">Delivery partners</a></div>
+      <div class="footer-column"><h3>LinkAm</h3><a href="mailto:support@linkam.com">Contact</a><a href="mailto:support@linkam.com">Help & support</a></div>
+    </div>
+    <div class="section-wrap footer-bottom"><span>© <span id="year"></span> LinkAm. All rights reserved.</span><span>Connect. Discover. Grow together.</span></div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Keep the same Supabase client already used by the LinkAm project. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

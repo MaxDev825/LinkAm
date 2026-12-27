@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkAm Vendor Admin</title>
+
+  <link rel="stylesheet" href="css/vendorAdmin.css">
+</head>
+
+<body>
+
+  <header class="topbar">
+
+    <div>
+      <div class="logo">LinkAm</div>
+      <div class="subtitle">Vendor Admin</div>
+    </div>
+
+    <button
+      class="settings-btn"
+      onclick="scrollToSection('businessSection')"
+      title="Business settings">
+      ⚙️
+    </button>
+
+  </header>
+
+
+  <main class="container">
+    <!-- SUPABASE VENDOR AUTHENTICATION -->
+    <section class="card" id="authSection">
+      <div class="section-heading">
+        <div>
+          <h2>Vendor Account</h2>
+          <p>Sign in or create an account to manage your online store.</p>
+        </div>
+      </div>
+      <div id="authStatus" class="linkam-status" role="status">Checking connection...</div>
+      <div id="authForms">
+        <div class="form-group">
+          <label for="authEmail">Email address</label>
+          <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" placeholder="At least 8 characters" autocomplete="current-password">
+        </div>
+        <div class="linkam-auth-actions">
+          <button type="button" class="primary-btn" id="signInBtn">Sign In</button>
+          <button type="button" class="secondary-btn" id="signUpBtn">Create Account</button>
+        </div>
+        <button type="button" class="secondary-btn" id="resendConfirmationBtn"
+          style="width:100%; margin-top:10px;">
+          Resend Confirmation Email
+        </button>
+      </div>
+      <div id="signedInPanel" hidden>
+        <p>Signed in as <strong id="signedInEmail"></strong></p>
+        <button type="button" class="secondary-btn" id="signOutBtn">Sign Out</button>
+      </div>
+    </section>
+
+
+    <!-- BUSINESS INFORMATION -->
+
+    <section
+      class="card"
+      id="businessSection">
+
+      <div class="section-heading">
+        <div>
+          <h2>Your Business</h2>
+          <p>Set up the business information customers will see.</p>
+        </div>
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="bizName" style="color: rgb(1, 71, 1); display: flex; align-items: center; gap: 10px;">
+          <img src="img/id-card.png">Business Name
+        </label>
+
+        <input
+          type="text"
+          id="bizName"
+          placeholder="Gold Shoes Store"
+          autocomplete="organization">
+
+      </div>
+
+
+
+    </section>
+
+
+    <!-- ADD PRODUCT -->
+
+    <section class="card">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Add Product</h2>
+          <p>Add products to your LinkAm store.</p>
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="pName">
+          Product Name
+        </label>
+
+        <input
+          type="text"
+          id="pName"
+          placeholder="Classic Leather Sneaker">
+
+      </div>
+
+
+      <div class="form-row">
+
+        <div class="form-group">
+
+          <label for="pPrice" style="color: rgb(1, 71, 1); display: flex; align-items: center; gap: 10px;">
+            <img src="img/price-tag.png" width="20px">Price (₦)
+          </label>
+
+          <input
+            type="number"
+            id="pPrice"
+            placeholder="15000"
+            min="0"
+            step="1">
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="pImage">
+            Product Image
+          </label>
+
+          <input
+            type="file"
+            id="pImage"
+            accept="image/*">
+
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="pDescription">
+          Product Description
+        </label>
+
+        <textarea
+          id="pDescription"
+          rows="4"
+          placeholder="Describe the product, size, material, features, colour, etc."></textarea>
+
+      </div>
+
+
+      <!-- IMAGE PREVIEW -->
+
+      <div
+        class="image-preview"
+        id="imagePreview">
+
+        <div class="image-placeholder">
+          🖼️
+          <span>Product image preview</span>
+        </div>
+
+      </div>
+
+
+      <button
+        class="primary-btn"
+        onclick="addProduct()">
+
+        + Add Product
+
+      </button>
+
+    </section>
+
+
+    <!-- PRODUCTS -->
+
+    <section class="card">
+
+      <div class="section-heading product-heading">
+
+        <div>
+          <h2>Your Products</h2>
+          <p>Manage the products in your store.</p>
+        </div>
+
+        <span
+          class="product-count"
+          id="productCount">
+          0 products
+        </span>
+
+      </div>
+
+
+      <div
+        id="productList"
+        class="product-list">
+
+      </div>
+
+    </section>
+
+
+
+    <!-- PHASE 1: ORDER MANAGEMENT -->
+    <section class="card" id="ordersSection">
+      <div class="section-heading product-heading">
+        <div>
+          <h2>Customer Orders</h2>
+          <p>View incoming orders and keep customers updated.</p>
+        </div>
+        <button type="button" class="secondary-btn" id="refreshOrdersBtn">Refresh</button>
+      </div>
+      <div id="ordersStatus" class="linkam-status" role="status">Sign in to view your orders.</div>
+      <div id="ordersList" class="linkam-orders-list"></div>
+    </section>
+
+    <!-- STORE LINK -->
+
+    <section class="card">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Your Store Link</h2>
+          <p>Generate a link customers can use to shop your products.</p>
+        </div>
+
+      </div>
+
+      <button
+        class="primary-btn"
+        onclick="generateLink()">
+
+        🔗 Generate My Store Link
+
+      </button>
+
+
+      <div
+        id="storeLink"
+        class="store-link-box"
+        style="display:none;">
+
+        <div class="link-row">
+
+          <input
+            type="text"
+            id="generatedLink"
+            readonly>
+
+          <button
+            class="copy-btn"
+            onclick="copyStoreLink()">
+            Copy Link
+          </button>
+
+        </div>
+
+
+        <a
+          href="#"
+          id="viewStore"
+          class="view-store-btn"
+          target="_blank">
+
+          Open My Store
+
+        </a>
+
+      </div>
+
+    </section>
+
+
+    <!-- CUSTOMER PREVIEW -->
+
+    <section class="card">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Customer Preview</h2>
+          <p>This is roughly how your products will appear.</p>
+        </div>
+
+      </div>
+
+
+      <div
+        id="preview"
+        class="preview-box">
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- EDIT PRODUCT MODAL -->
+
+  <div
+    id="editModal"
+    class="modal">
+
+    <div class="modal-box">
+
+      <div class="modal-header">
+
+        <div>
+          <h2>Edit Product</h2>
+          <p>Update this product.</p>
+        </div>
+
+        <button
+          class="modal-close"
+          onclick="closeEditModal()">
+          ×
+        </button>
+
+      </div>
+
+
+      <input
+        type="hidden"
+        id="editIndex">
+
+
+      <div class="form-group">
+
+        <label for="editName">
+          Product Name
+        </label>
+
+        <input
+          type="text"
+          id="editName">
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="editPrice">
+          Price (₦)
+        </label>
+
+        <input
+          type="number"
+          id="editPrice"
+          min="0"
+          step="1">
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="editDescription">
+          Description
+        </label>
+
+        <textarea
+          id="editDescription"
+          rows="4"></textarea>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="editImage">
+          Replace Image
+        </label>
+
+        <input
+          type="file"
+          id="editImage"
+          accept="image/*">
+
+      </div>
+
+
+      <div
+        id="editImagePreview"
+        class="edit-image-preview">
+      </div>
+
+
+      <div class="modal-actions">
+
+        <button
+          class="secondary-btn"
+          onclick="closeEditModal()">
+          Cancel
+        </button>
+
+        <button
+          class="primary-btn"
+          onclick="saveEditedProduct()">
+          Save Changes
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+<!--Pop Up Toast-->
+  <div
+    id="toast"
+    class="toast">
+  </div>
+
+
+  <style>
+    .linkam-orders-list{display:grid;gap:14px;margin-top:14px}
+    .linkam-order{border:1px solid #e1e8e3;border-radius:12px;padding:15px;background:#fff}
+    .linkam-order-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+    .linkam-order-head h3{margin:0;color:#123b27;font-size:16px}
+    .linkam-order-meta{font-size:13px;color:#66736b;margin-top:4px}
+    .linkam-order-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+    .linkam-order-detail{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+    .linkam-order-detail strong{display:block;color:#254b36;margin-bottom:3px}
+    .linkam-order-items{border-top:1px solid #edf1ed;padding-top:10px;font-size:14px}
+    .linkam-order-items div{display:flex;justify-content:space-between;gap:12px;margin:6px 0}
+    .linkam-order-bottom{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+    .linkam-order-bottom select{padding:9px;border:1px solid #ccd8ce;border-radius:8px;background:white}
+    .linkam-order-total{font-weight:800;color:#123b27}
+    .linkam-status{padding:11px 13px;margin:12px 0;border-radius:9px;background:#f2f5f8;color:#263445;font-size:14px}
+    .linkam-auth-actions{display:flex;gap:10px;flex-wrap:wrap}
+    .linkam-auth-actions button{flex:1;min-width:130px}
+    [hidden]{display:none!important}
+  </style>
+  <!--JS CONNECTIONS-->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/vendorAdmin.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#168447">
+  <title>Become a LinkAm Delivery Partner</title>
+  <link rel="stylesheet" href="css/deliveryPartner.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">LinkAm</a>
+    <span>Delivery Partner Registration</span>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">LINKAM DELIVERY NETWORK</p>
+        <h1>Grow your delivery business with LinkAm</h1>
+        <p>Register your business, submit your details for review and become discoverable to LinkAm vendors after approval.</p>
+      </div>
+      <img src="img/Green Handshake Partnership Emblem.png" alt="Delivery partnership illustration" class="intro-art">
+    </section>
+
+    <section class="panel" id="accountPanel">
+      <h2>Your delivery partner account</h2>
+      <p class="muted">Use your registered business name and password. Your business name becomes your sign-in identity.</p>
+      <div id="authStatus" class="notice" role="status" aria-live="polite">Connecting to LinkAm...</div>
+      <div id="authFields">
+        <label for="businessLoginName">Registered/business name
+          <input id="businessLoginName" type="text" autocomplete="organization" minlength="2" maxlength="120" placeholder="e.g. Swift City Deliveries">
+        </label>
+        <label for="password">Password
+          <input id="password" type="password" autocomplete="current-password" minlength="10" placeholder="At least 10 characters">
+        </label>
+        <div class="actions">
+          <button id="signInBtn" type="button" class="button secondary">Sign in</button>
+          <button id="signUpBtn" type="button" class="button">Create account</button>
+        </div>
+        <p class="smallprint">Keep your password safe. Because this account uses a business name instead of an email address, password recovery will require LinkAm support until a verified recovery method is added.</p>
+      </div>
+      <div id="signedInPanel" hidden>
+        <p>Signed in as <strong id="signedInBusiness"></strong></p>
+        <button id="signOutBtn" type="button" class="button secondary">Sign out</button>
+      </div>
+    </section>
+
+    <section class="panel" id="applicationPanel" hidden>
+      <h2>Business application</h2>
+      <p class="muted">Tell us about your delivery service. Your registered business name is already attached to this account.</p>
+      <div class="business-identity">Business: <strong id="businessNameDisplay"></strong></div>
+      <div id="applicationStatus" class="notice" role="status" aria-live="polite">Complete the form below.</div>
+      <form id="partnerForm">
+        <label for="contactName">Contact person's name
+          <input id="contactName" required minlength="2" maxlength="120" autocomplete="name">
+        </label>
+        <label for="phone">Business phone number
+          <input id="phone" type="tel" required maxlength="40" autocomplete="tel" placeholder="+234...">
+        </label>
+        <label for="website">Business website <span class="required-tag">Required</span>
+          <input id="website" type="url" required maxlength="300" placeholder="https://example.com">
+        </label>
+        <label for="logoFile">Business logo
+          <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp">
+          <span class="field-help">PNG, JPG or WebP. Maximum file size: 2 MB.</span>
+        </label>
+        <div id="logoPreview" class="logo-preview" hidden>
+          <img id="logoPreviewImage" alt="Business logo preview">
+          <button id="removeLogoBtn" type="button" class="text-button">Remove logo</button>
+        </div>
+        <label for="serviceTypes">What delivery services do you provide?
+          <textarea id="serviceTypes" rows="3" required placeholder="e.g. Same-city delivery, interstate parcel delivery"></textarea>
+        </label>
+        <label for="vehicleTypes">Vehicle or transport types
+          <textarea id="vehicleTypes" rows="2" placeholder="e.g. Motorcycle, van, car"></textarea>
+        </label>
+        <label for="coverageAreas">Areas you cover
+          <textarea id="coverageAreas" rows="3" required placeholder="List cities, states or areas you serve"></textarea>
+        </label>
+        <label for="description">Tell us about your business
+          <textarea id="description" rows="4" maxlength="1200" placeholder="Describe your service and what makes it reliable."></textarea>
+        </label>
+        <button id="submitApplicationBtn" type="submit" class="button">Submit application</button>
+      </form>
+      <p class="smallprint">Submitting an application does not mean your business is already approved. LinkAm will review the information first.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <img src="img/LinkAm Partnership Delivery Logo.png" alt="LinkAm delivery partnership">
+    <span>LinkAm — Connecting Local Markets.</span>
+  </footer>
+
+  <div id="approvalModal" class="approval-modal" hidden>
+    <section class="approval-dialog" role="dialog" aria-modal="true" aria-labelledby="approvalTitle" aria-describedby="approvalMessage">
+      <div class="approval-icon" aria-hidden="true">✓</div>
+      <p class="approval-eyebrow">LINKAM DELIVERY NETWORK</p>
+      <h2 id="approvalTitle">Your business has been approved!</h2>
+      <p id="approvalMessage">Congratulations! Your delivery partner application has been approved. Your business is now an active delivery partner on LinkAm.</p>
+      <button id="closeApprovalModal" type="button" class="button">Continue</button>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/deliveryPartner.js"></script>
+</body>
+</html>

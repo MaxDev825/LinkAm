@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f8f6">
+  <title>LinkAm Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/store.css">
+  <script>
+    // Theme is independent of store.js, as existing store functionality remains untouched.
+    (() => {
+      try {
+        const saved = localStorage.getItem("linkam-store-theme");
+        const preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = saved || preferred;
+      } catch (_) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/store.js" defer></script>
+</head>
+<body>
+  <div class="announcement-bar">
+    <span class="announcement-dot"></span>
+    Shop directly from local businesses — simple, quick and secure.
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-wrap" href="#" aria-label="LinkAm Store home">
+        <img src="img/storeIcon.png" class="brand-logo" alt="LinkAm logo" onerror="this.style.display='none'">
+        <span class="brand-copy">
+          <span class="brand">Link<span>Am</span></span>
+          <span class="store-name" id="headerStoreName">Your Store</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch colour theme" title="Switch theme">
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.6 8.6 0 1 0 20.2 15.2Z"></path></svg>
+        </button>
+        <button class="cart-button" onclick="openCart()" type="button" aria-label="Open shopping cart">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+          <span>Cart</span><span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <span class="hero-eyebrow"><span class="eyebrow-spark">✦</span> THE LINKAM SHOPPING EXPERIENCE</span>
+        <h1 id="heroStoreName">Discover something <span>you'll love.</span></h1>
+        <p>Explore great finds from this store and order with confidence, all in just a few clicks.</p>
+        <a class="hero-cta" href="#productsSection">Explore products <span aria-hidden="true">→</span></a>
+        <div class="hero-trust"><span>✓</span> Easy ordering <i></i><span>✓</span> Secure LinkAm ordering</div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-card art-card-back"><span>✦</span></div>
+        <div class="art-card art-card-front"><span class="art-bag"><img src="img/fronticon.png" width="90px"></span><b style="color: rgb(1, 53, 29);">Good finds.</b><small>Just a tap away.</small></div>
+        <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span>
+      </div>
+    </section>
+    
+    <section class="shop-tools" aria-label="Product search">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+        <input type="search" id="searchInput" placeholder="Search for products..." oninput="renderProducts()" aria-label="Search products">
+        <kbd>SEARCH</kbd>
+      </div>
+      <div class="secure-note"><span>✦</span> Shop this store</div>
+    </section>
+
+    <section id="productsSection" class="products-section">
+      <div class="section-title">
+        <div><span class="section-kicker">HANDPICKED FOR YOU</span><h2>Explore products</h2></div>
+        <span class="product-count" id="productCount">0 products</span>
+      </div>
+      <div class="products" id="products"></div>
+    </section>
+
+    <section class="bottom-promo">
+      <div class="promo-icon">💬</div>
+      <div><h3>Ready to place an order?</h3><p>Choose your favourites and submit your order directly through LinkAm.</p></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span class="footer-brand">LinkAm</span><span>Simple shopping. Direct connection.</span></footer>
+
+  <div class="overlay" id="overlay" onclick="closeCart()"></div>
+
+  <aside class="cart-panel" id="cartPanel" aria-label="Shopping cart">
+    <div class="cart-header"><div><span class="section-kicker">YOUR SELECTION</span><h2>Your Cart</h2></div><button class="close-btn" title="Cancel" onclick="closeCart()" aria-label="Close cart">×</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer"><div class="cart-total"><span>Total</span><span id="cartTotal">₦0</span></div><button class="checkout-btn" onclick="openCheckout()"><span>Continue to checkout</span><span>→</span></button></div>
+  </aside>
+
+  <div class="modal" id="detailsModal">
+    <div class="modal-box">
+      <div class="modal-image" id="modalImage"></div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-price" id="modalPrice"></div>
+      <div class="modal-description" id="modalDescription"></div>
+      <div class="product-actions"><button class="btn btn-details" onclick="closeDetails()">Close</button><button class="btn btn-cart" id="modalAddButton">＋ Add to Cart</button></div>
+    </div>
+  </div>
+
+  <div class="checkout-modal" id="checkoutModal">
+    <div class="checkout-box">
+      <div class="checkout-heading"><span class="checkout-icon">✓</span><div><h2>Checkout</h2><p class="checkout-subtitle">A few details and your order is on its way.</p></div></div>
+      <div class="form-group"><label for="customerName">Your Name</label><input id="customerName" type="text" placeholder="Enter your name" autocomplete="name"></div>
+      <div class="form-group"><label for="customerPhone">Phone Number</label><input id="customerPhone" type="tel" placeholder="08012345678" autocomplete="tel"></div>
+      <div class="form-group"><label for="customerAddress">Delivery Address</label><textarea id="customerAddress" rows="3" placeholder="Enter your delivery address" autocomplete="street-address"></textarea></div>
+      <div class="checkout-summary" id="checkoutSummary"></div>
+      <div class="checkout-actions"><button class="cancel-btn" onclick="closeCheckout()">Cancel</button><button class="whatsapp-btn" onclick="submitOrder()">Place order <span>→</span></button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="order-success" id="orderSuccess" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (() => {
+      const button = document.getElementById("themeToggle");
+      if (!button) return;
+      const applyTheme = (theme) => {
+        document.documentElement.dataset.theme = theme;
+        button.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        button.title = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = theme === "dark" ? "#101713" : "#f6f8f6";
+      };
+      applyTheme(document.documentElement.dataset.theme || "light");
+      button.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try { localStorage.setItem("linkam-store-theme", next); } catch (_) {}
+      });
+    })();
+  </script>
+  <style>
+    .order-success{position:fixed;inset:0;z-index:1000;background:rgba(10,25,16,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+    .order-success[hidden]{display:none}
+    .order-success-card{background:var(--surface,#fff);color:var(--text,#17231b);padding:28px;border-radius:18px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 70px rgba(0,0,0,.25)}
+    .order-success-card h2{margin:0 0 10px}.order-success-card p{line-height:1.6}
+    .order-success-card button{border:0;border-radius:10px;padding:12px 18px;background:#087443;color:white;font-weight:700;cursor:pointer}
+  </style>
+</body>
+</html>

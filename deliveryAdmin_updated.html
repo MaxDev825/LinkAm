@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkAm Delivery Administration</title>
+  <link rel="stylesheet" href="css/deliveryPartner.css">
+
+  <style>
+    .approval-toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      max-width: min(420px, calc(100vw - 32px));
+      padding: 14px 18px;
+      border: 1px solid #0f6b38;
+      border-left: 6px solid #0b5d30;
+      border-radius: 12px;
+      background: #e7f6ec;
+      color: #104b2a;
+      box-shadow: 0 10px 28px rgba(20, 50, 30, .18);
+      font-weight: 700;
+      line-height: 1.45;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .approval-toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .approval-toast[hidden] { display: none; }
+    .application-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      border: 1px solid #b8c6bc;
+      border-radius: 999px;
+      background: #f1f4f1;
+      color: #35443a;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .025em;
+      text-transform: capitalize;
+    }
+    .application-status.status-approved {
+      background: #d8f3e1;
+      color: #075b2c;
+      border: 2px solid #168447;
+      font-weight: 800;
+      box-shadow: 0 0 0 2px rgba(22,132,71,.10);
+    }
+    .application-status.status-rejected {
+      background: #fde8e7;
+      color: #9b2520;
+      border-color: #e8aaa6;
+      font-weight: 800;
+    }
+    .application-status.status-suspended {
+      background: #fff1d6;
+      color: #805000;
+      border-color: #e8c77e;
+      font-weight: 800;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .approval-toast { transition: none; }
+    }
+  </style>
+
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">LinkAm</a>
+    <span>Delivery Administration</span>
+  </header>
+  <div id="approvalToast" class="approval-toast" role="status" aria-live="polite" hidden></div>
+  <main class="wrap">
+    <section class="intro">
+      <p class="eyebrow">LINKAM ADMIN</p>
+      <h1>Delivery directory management</h1>
+      <p>Review partner applications and manage the shared delivery-company directory.</p>
+    </section>
+    <section class="panel">
+      <h2>Admin sign in</h2>
+      <div id="authStatus" class="notice" role="status">Connecting to LinkAm...</div>
+      <div id="authFields">
+        <label>Email<input id="email" type="email" autocomplete="email"></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password"></label>
+        <button id="signInBtn" type="button" class="button">Sign in</button>
+      </div>
+      <div id="signedInPanel" hidden>
+        <p>Signed in as <strong id="signedInEmail"></strong></p>
+        <button id="signOutBtn" type="button" class="button secondary">Sign out</button>
+      </div>
+    </section>
+
+    <section class="panel" id="adminPanel" hidden>
+      <div class="section-head">
+        <div><h2>Partner applications</h2><p class="muted">Only approved businesses are added to the vendor-facing directory.</p></div>
+        <button id="refreshBtn" class="button secondary" type="button">Refresh</button>
+      </div>
+      <div id="applicationsStatus" class="notice" role="status">Loading applications...</div>
+      <div id="applicationsList" class="stack"></div>
+    </section>
+
+    <section class="panel" id="directoryPanel" hidden>
+      <h2>Add a recognised delivery company</h2>
+      <p class="muted">This adds a company to the shared directory. It does not mean LinkAm has a commercial partnership or API integration with that company.</p>
+      <form id="companyForm">
+        <label>Company name<input id="companyName" required minlength="2" maxlength="120"></label>
+        <label>Website (optional)<input id="companyWebsite" type="url" placeholder="https://"></label>
+        <label>Description (optional)<textarea id="companyDescription" rows="3"></textarea></label>
+        <button class="button" type="submit">Add to directory</button>
+      </form>
+      <div id="directoryStatus" class="notice" role="status"></div>
+      <div id="directoryList" class="stack"></div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/deliveryAdmin.js"></script>
+</body>
+</html>
