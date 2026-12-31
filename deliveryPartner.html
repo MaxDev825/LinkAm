@@ -85,6 +85,67 @@
       </form>
       <p class="smallprint">Submitting an application does not mean your business is already approved. LinkAm will review the information first.</p>
     </section>
+
+
+    <section class="partner-dashboard" id="partnerDashboard" hidden>
+      <div class="dashboard-heading">
+        <div>
+          <p class="eyebrow">LINKAM DELIVERY NETWORK</p>
+          <h2>Delivery partner dashboard</h2>
+          <p class="muted">Manage your business profile and track your LinkAm store connections.</p>
+        </div>
+        <span class="partner-live-badge"><span></span> Approved partner</span>
+      </div>
+      <nav class="partner-nav" aria-label="Partner dashboard sections">
+        <button type="button" class="partner-nav-btn active" data-partner-view="home">Home</button>
+        <button type="button" class="partner-nav-btn" data-partner-view="analytics">Analytics</button>
+        <button type="button" class="partner-nav-btn" data-partner-view="settings">Settings</button>
+      </nav>
+
+      <section class="partner-view" id="partnerHomeView">
+        <div class="partner-welcome panel">
+          <div><p class="eyebrow">WELCOME BACK</p><h2 id="dashboardWelcome">Your delivery business</h2><p class="muted">Your business is listed in the LinkAm delivery directory.</p></div>
+          <div class="partner-welcome-mark" aria-hidden="true">✓</div>
+        </div>
+        <div class="partner-metric-grid">
+          <article class="partner-metric"><span>Stores using your service</span><strong id="homeStoreCount">—</strong><small>Active LinkAm store connections</small></article>
+          <article class="partner-metric"><span>Partner status</span><strong class="metric-approved">Approved</strong><small>Your directory listing is active</small></article>
+        </div>
+        <div class="partner-quick-grid">
+          <button type="button" class="partner-quick-card" data-partner-view="analytics"><span class="quick-icon">▥</span><strong>View analytics</strong><small>Explore your store connections</small></button>
+          <button type="button" class="partner-quick-card" data-partner-view="settings"><span class="quick-icon">⚙</span><strong>Business settings</strong><small>Keep your details up to date</small></button>
+        </div>
+        <div class="panel partner-profile-summary"><h3>Your business profile</h3><div id="homeBusinessSummary" class="profile-summary-grid"></div></div>
+      </section>
+
+      <section class="partner-view" id="partnerAnalyticsView" hidden>
+        <div class="panel"><p class="eyebrow">PERFORMANCE OVERVIEW</p><h2>Your store connections</h2><p class="muted">See how many published LinkAm stores currently offer your delivery service.</p>
+          <div class="analytics-total"><strong id="analyticsStoreCount">—</strong><span>stores currently using your service</span></div>
+          <div class="chart-heading"><h3>New store connections</h3><span>Last 6 months</span></div>
+          <div id="partnerConnectionsChart" class="partner-chart" role="img" aria-label="New store connections over the last six months"></div>
+          <p id="analyticsStatus" class="field-help" role="status">Loading your analytics...</p>
+        </div>
+      </section>
+
+      <section class="partner-view" id="partnerSettingsView" hidden>
+        <div class="panel"><h2>Business settings</h2><p class="muted">Update the information vendors and customers see about your delivery business.</p>
+          <div id="settingsStatus" class="notice" role="status" aria-live="polite">Your approved business details.</div>
+          <form id="partnerSettingsForm">
+            <label for="settingsContactName">Contact person's name<input id="settingsContactName" required minlength="2" maxlength="120"></label>
+            <label for="settingsPhone">Business phone number<input id="settingsPhone" type="tel" required maxlength="40"></label>
+            <label for="settingsWebsite">Business website<input id="settingsWebsite" type="url" required maxlength="300" placeholder="https://example.com"></label>
+            <label for="settingsLogoFile">Business logo<input id="settingsLogoFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="field-help">PNG, JPG or WebP. Maximum file size: 2 MB.</span></label>
+            <div id="settingsLogoPreview" class="logo-preview" hidden><img id="settingsLogoPreviewImage" alt="Business logo preview"></div>
+            <label for="settingsServiceTypes">Delivery services<textarea id="settingsServiceTypes" rows="3" required></textarea></label>
+            <label for="settingsVehicleTypes">Vehicle or transport types<textarea id="settingsVehicleTypes" rows="2"></textarea></label>
+            <label for="settingsCoverageAreas">Areas covered<textarea id="settingsCoverageAreas" rows="3" required></textarea></label>
+            <label for="settingsDescription">Business description<textarea id="settingsDescription" rows="4" maxlength="1200"></textarea></label>
+            <button id="savePartnerSettingsBtn" type="submit" class="button">Save business information</button>
+          </form>
+        </div>
+      </section>
+    </section>
+
   </main>
 
   <footer class="site-footer">
