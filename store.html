@@ -120,6 +120,11 @@
       <div class="form-group"><label for="customerName">Your Name</label><input id="customerName" type="text" placeholder="Enter your name" autocomplete="name"></div>
       <div class="form-group"><label for="customerPhone">Phone Number</label><input id="customerPhone" type="tel" placeholder="08012345678" autocomplete="tel"></div>
       <div class="form-group"><label for="customerAddress">Delivery Address</label><textarea id="customerAddress" rows="3" placeholder="Enter your delivery address" autocomplete="street-address"></textarea></div>
+      <div class="form-group delivery-checkout-group" id="deliveryServiceGroup" hidden>
+        <label for="deliveryServiceSelect">Choose a delivery provider</label>
+        <select id="deliveryServiceSelect" onchange="selectDeliveryService(this.value)"></select>
+        <div id="selectedDeliveryProvider" class="selected-delivery-provider" aria-live="polite"></div>
+      </div>
       <div class="checkout-summary" id="checkoutSummary"></div>
       <div class="checkout-actions"><button class="cancel-btn" onclick="closeCheckout()">Cancel</button><button class="whatsapp-btn" onclick="submitOrder()">Place order <span>→</span></button></div>
     </div>
