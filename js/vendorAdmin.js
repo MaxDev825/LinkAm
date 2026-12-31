@@ -12,6 +12,9 @@ let selectedImageFile = null;
 let editingImageFile = null;
 //let renderCSS = null;
 let editingProductId = null;
+let deliveryCompanies = [];
+let storeDeliveryServices = [];
+let selectedDeliveryCompany = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -187,12 +190,14 @@ async function loadVendorStore() {
     renderPreview();
     showExistingStoreLink();
     await loadOrders();
+    await loadDeliveryServices();
     setAuthStatus("Your online store is connected and ready.");
   } else {
     products = [];
     renderProducts();
     renderPreview();
     renderOrdersEmpty("Create your store and share its link to start receiving orders.");
+    renderDeliveryServicesEmpty("Create your store first to choose delivery providers.");
     setAuthStatus("Account ready. Add your business name, then add products.");
   }
 }
@@ -218,6 +223,7 @@ async function ensureStore() {
   }).select().single();
   if (error) throw error;
   currentStore = data;
+  await loadDeliveryServices();
   return currentStore;
 }
 
@@ -454,7 +460,7 @@ async function loadOrders() {
   try {
     const { data, error } = await supabaseClient
       .from("orders")
-      .select("id,order_number,customer_name,customer_phone,delivery_address,subtotal,delivery_fee,total,status,created_at,order_items(id,product_name,unit_price,quantity,line_total)")
+      .select("id,order_number,customer_name,customer_phone,delivery_address,delivery_provider_name,delivery_provider_phone,subtotal,delivery_fee,total,status,created_at,order_items(id,product_name,unit_price,quantity,line_total)")
       .eq("store_id", currentStore.id)
       .order("created_at", { ascending: false });
     if (error) throw error;
@@ -473,6 +479,7 @@ async function loadOrders() {
           <div class="linkam-order-detail"><strong>Customer</strong>${escapeHTML(order.customer_name)}<br>${escapeHTML(order.customer_phone)}</div>
           <div class="linkam-order-detail"><strong>Delivery address</strong>${escapeHTML(order.delivery_address)}</div>
         </div>
+        <div class="linkam-order-detail"><strong>Delivery provider</strong>${escapeHTML(order.delivery_provider_name || "Not specified")}${order.delivery_provider_phone ? `<br>${escapeHTML(order.delivery_provider_phone)}` : ""}</div>
         <div class="linkam-order-items"><strong>Items</strong>${items || "<div>No item details found.</div>"}</div>
         <div class="linkam-order-bottom"><span class="linkam-order-total">Total: ${formatNaira(order.total)}</span><label>Update status <select aria-label="Update order status" onchange="updateOrderStatus('${order.id}', this.value)">${options}</select></label></div>
       </article>`;
@@ -499,12 +506,155 @@ async function updateOrderStatus(orderId, nextStatus) {
   }
 }
 
+
+function renderDeliveryServicesEmpty(message) {
+  const status = $("deliveryServicesStatus");
+  const list = $("deliveryCompaniesList");
+  if (status) status.textContent = message;
+  if (list) list.innerHTML = "";
+  if ($("deliveryConfigPanel")) $("deliveryConfigPanel").hidden = true;
+}
+
+async function loadDeliveryServices() {
+  if (!currentUser || !currentStore || !supabaseClient) {
+    renderDeliveryServicesEmpty("Sign in and set up your store to manage delivery services.");
+    return;
+  }
+  const status = $("deliveryServicesStatus");
+  const list = $("deliveryCompaniesList");
+  status.textContent = "Loading approved delivery providers...";
+  list.innerHTML = "";
+  try {
+    const [{ data: companies, error: companyError }, { data: configured, error: configuredError }] = await Promise.all([
+      supabaseClient.from("delivery_companies").select("id,name,source_type,website,description,logo_url,phone,is_active").eq("is_active", true).order("name"),
+      supabaseClient.from("store_delivery_services").select("id,delivery_company_id,delivery_fee,delivery_contact_phone,delivery_description,coverage_areas,estimated_delivery,tracking_url,instructions,is_active").eq("store_id", currentStore.id)
+    ]);
+    if (companyError) throw companyError;
+    if (configuredError) throw configuredError;
+    deliveryCompanies = companies || [];
+    storeDeliveryServices = configured || [];
+    if (!deliveryCompanies.length) {
+      status.textContent = "No approved delivery providers are currently available. Please check again later.";
+      return;
+    }
+    const configuredByCompany = new Map();
+    storeDeliveryServices.forEach(service => {
+      if (!service.delivery_company_id) return;
+      const existing = configuredByCompany.get(service.delivery_company_id);
+      if (!existing || (!existing.is_active && service.is_active)) {
+        configuredByCompany.set(service.delivery_company_id, service);
+      }
+    });
+    status.textContent = `${deliveryCompanies.length} approved provider${deliveryCompanies.length === 1 ? "" : "s"} available. Select a provider to view its details and configure it for your store.`;
+    list.innerHTML = deliveryCompanies.map(company => {
+      const service = configuredByCompany.get(company.id);
+      const logo = company.logo_url
+        ? `<img class="delivery-company-logo" src="${escapeHTML(company.logo_url)}" alt="${escapeHTML(company.name)} logo">`
+        : `<div class="delivery-company-logo delivery-company-placeholder" aria-hidden="true">↗</div>`;
+      return `<article class="delivery-company-card">
+        <div class="delivery-company-head">${logo}<div><h3>${escapeHTML(company.name)}</h3><small>${escapeHTML(String(company.source_type || "delivery provider").replaceAll("_", " "))}</small></div>${service?.is_active ? `<span class="delivery-selected-badge">In your store</span>` : ""}</div>
+        <p>${escapeHTML(company.description || "Approved LinkAm delivery provider.")}</p>
+        <div class="delivery-company-meta">${company.phone ? `<span>Phone: ${escapeHTML(company.phone)}</span>` : ""}${company.website ? `<span>Website: ${escapeHTML(company.website)}</span>` : ""}</div>
+        <div class="delivery-company-actions"><button type="button" class="secondary-btn" data-configure-delivery="${escapeHTML(company.id)}">${service ? "View / manage" : "Use this provider"}</button></div>
+      </article>`;
+    }).join("");
+  } catch (error) {
+    console.error("Could not load delivery services:", error);
+    status.textContent = "Could not load delivery providers: " + (error.message || "Unknown error");
+  }
+}
+
+function configureDeliveryCompany(companyId) {
+  const company = deliveryCompanies.find(item => item.id === companyId);
+  if (!company) return;
+  selectedDeliveryCompany = company;
+  const service = storeDeliveryServices.find(item => item.delivery_company_id === companyId);
+  $("deliveryConfigTitle").textContent = company.name;
+  $("deliveryConfigDescription").textContent = company.description || "Approved LinkAm delivery provider.";
+  $("deliveryConfigContact").textContent = [company.phone ? "Provider phone: " + company.phone : "", company.website ? "Website: " + company.website : ""].filter(Boolean).join(" · ");
+  $("deliveryFee").value = service?.delivery_fee ?? 0;
+  $("deliveryContactPhone").value = service?.delivery_contact_phone || company.phone || "";
+  $("deliveryEstimate").value = service?.estimated_delivery || "";
+  $("deliveryCoverage").value = (service?.coverage_areas || []).join(", ");
+  $("deliveryInstructions").value = service?.instructions || "";
+  $("deliveryTrackingUrl").value = service?.tracking_url || "";
+  $("deliveryVendorDescription").value = service?.delivery_description || "";
+  $("removeDeliveryServiceBtn").hidden = !service?.is_active;
+  $("deliveryConfigPanel").hidden = false;
+  $("deliveryConfigPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+async function saveDeliveryService(event) {
+  event.preventDefault();
+  if (!currentStore || !selectedDeliveryCompany) return showToast("Choose a delivery provider first.");
+  const fee = Number($("deliveryFee").value);
+  if (!Number.isFinite(fee) || fee < 0) return showToast("Enter a valid delivery fee.");
+  const existing = storeDeliveryServices.find(item => item.delivery_company_id === selectedDeliveryCompany.id && item.is_active)
+    || storeDeliveryServices.find(item => item.delivery_company_id === selectedDeliveryCompany.id);
+  const payload = {
+    store_id: currentStore.id,
+    delivery_company_id: selectedDeliveryCompany.id,
+    custom_company_name: null,
+    delivery_fee: fee,
+    delivery_contact_phone: $("deliveryContactPhone").value.trim() || null,
+    delivery_description: $("deliveryVendorDescription").value.trim() || null,
+    coverage_areas: $("deliveryCoverage").value.split(/[\n,;]/).map(value => value.trim()).filter(Boolean),
+    estimated_delivery: $("deliveryEstimate").value.trim() || null,
+    tracking_url: $("deliveryTrackingUrl").value.trim() || null,
+    instructions: $("deliveryInstructions").value.trim() || null,
+    is_active: true
+  };
+  const button = $("saveDeliveryServiceBtn");
+  button.disabled = true;
+  try {
+    const query = existing
+      ? supabaseClient.from("store_delivery_services").update(payload).eq("id", existing.id)
+      : supabaseClient.from("store_delivery_services").insert(payload);
+    const { error } = await query;
+    if (error) throw error;
+    showToast(selectedDeliveryCompany.name + " is now available in your store.");
+    await loadDeliveryServices();
+    $("deliveryConfigPanel").hidden = true;
+  } catch (error) {
+    showToast("Could not save delivery service: " + (error.message || "Unknown error"));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function removeDeliveryService() {
+  if (!selectedDeliveryCompany || !currentStore) return;
+  const existing = storeDeliveryServices.find(item => item.delivery_company_id === selectedDeliveryCompany.id && item.is_active);
+  if (!existing) return;
+  const button = $("removeDeliveryServiceBtn");
+  button.disabled = true;
+  try {
+    const { error } = await supabaseClient.from("store_delivery_services").update({ is_active: false }).eq("id", existing.id).eq("store_id", currentStore.id);
+    if (error) throw error;
+    showToast("Delivery provider removed from your store.");
+    await loadDeliveryServices();
+    $("deliveryConfigPanel").hidden = true;
+  } catch (error) {
+    showToast("Could not remove provider: " + (error.message || "Unknown error"));
+  } finally {
+    button.disabled = false;
+  }
+}
+
 function initializeVendorAdmin() {
   $("signInBtn").addEventListener("click", signIn);
   $("signUpBtn").addEventListener("click", signUp);
   $("resendConfirmationBtn").addEventListener("click", resendConfirmationEmail);
   $("signOutBtn").addEventListener("click", signOut);
   $("refreshOrdersBtn").addEventListener("click", loadOrders);
+  $("refreshDeliveryServicesBtn").addEventListener("click", loadDeliveryServices);
+  $("deliveryCompaniesList").addEventListener("click", event => {
+    const button = event.target.closest("[data-configure-delivery]");
+    if (button) configureDeliveryCompany(button.dataset.configureDelivery);
+  });
+  $("deliveryConfigForm").addEventListener("submit", saveDeliveryService);
+  $("removeDeliveryServiceBtn").addEventListener("click", removeDeliveryService);
+  $("closeDeliveryConfigBtn").addEventListener("click", () => { $("deliveryConfigPanel").hidden = true; });
   $("bizName").addEventListener("input", renderPreview);
   $("bizName").addEventListener("change", saveBusinessData);
   $("pImage").addEventListener("change", function () {
