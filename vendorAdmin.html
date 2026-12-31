@@ -239,6 +239,36 @@
       <div id="ordersList" class="linkam-orders-list"></div>
     </section>
 
+
+
+    <!-- PHASE 2: DELIVERY SERVICE SELECTION -->
+    <section class="card" id="deliveryServicesSection">
+      <div class="section-heading">
+        <div><h2>Delivery services</h2><p>Choose approved delivery providers for your store and set your delivery details.</p></div>
+        <button type="button" class="secondary-btn" id="refreshDeliveryServicesBtn">Refresh</button>
+      </div>
+      <div id="deliveryServicesStatus" class="linkam-status" role="status">Sign in and set up your store to manage delivery services.</div>
+      <div id="deliveryCompaniesList" class="delivery-company-grid"></div>
+      <div id="deliveryConfigPanel" class="delivery-config-panel" hidden>
+        <div class="delivery-config-heading"><div><p class="delivery-config-kicker">PROVIDER DETAILS</p><h3 id="deliveryConfigTitle">Configure delivery service</h3></div><button type="button" class="secondary-btn" id="closeDeliveryConfigBtn">Close</button></div>
+        <p id="deliveryConfigDescription" class="delivery-config-description"></p>
+        <div id="deliveryConfigContact" class="delivery-config-contact"></div>
+        <form id="deliveryConfigForm">
+          <div class="form-row">
+            <div class="form-group"><label for="deliveryFee">Delivery fee (₦)</label><input id="deliveryFee" type="number" min="0" step="0.01" value="0" required></div>
+            <div class="form-group"><label for="deliveryEstimate">Estimated delivery</label><input id="deliveryEstimate" type="text" maxlength="120" placeholder="e.g. 1–2 business days"></div>
+          </div>
+          <div class="form-group"><label for="deliveryContactPhone">Delivery contact phone (shown at checkout)</label><input id="deliveryContactPhone" type="tel" maxlength="40" placeholder="Phone number customers can call" required></div>
+          <div class="form-group"><label for="deliveryCoverage">Coverage areas</label><textarea id="deliveryCoverage" rows="2" placeholder="e.g. Ikeja, Yaba, Lekki"></textarea></div>
+          <div class="form-group"><label for="deliveryInstructions">Customer instructions</label><textarea id="deliveryInstructions" rows="2" placeholder="Any useful delivery instructions"></textarea></div>
+          <div class="form-group"><label for="deliveryTrackingUrl">Tracking website (optional)</label><input id="deliveryTrackingUrl" type="url" placeholder="https://..."></div>
+          <div class="form-group"><label for="deliveryVendorDescription">Store-specific delivery note (optional)</label><textarea id="deliveryVendorDescription" rows="2" placeholder="Additional information about this provider for your store"></textarea></div>
+          <div class="delivery-config-actions"><button type="submit" class="primary-btn" id="saveDeliveryServiceBtn">Save delivery service</button><button type="button" class="secondary-btn" id="removeDeliveryServiceBtn" hidden>Remove from my store</button></div>
+        </form>
+      </div>
+    </section>
+
+
     <!-- STORE LINK -->
 
     <section class="card">
