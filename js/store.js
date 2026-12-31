@@ -18,6 +18,8 @@ let store = {
    --------------------------------------------------------- */
 
 let cart = [];
+let deliveryServices = [];
+let selectedDeliveryServiceId = null;
 
 
 /* ---------------------------------------------------------
@@ -55,6 +57,32 @@ async function loadStoreData() {
       .eq("store_id", storeRow.id).order("created_at", { ascending: true });
 
     if (productError) throw productError;
+
+    const { data: deliveryRows, error: deliveryError } = await client
+      .from("store_delivery_services")
+      .select("id,delivery_fee,delivery_contact_phone,delivery_description,coverage_areas,estimated_delivery,tracking_url,instructions,custom_company_name,delivery_companies(id,name,logo_url,phone,website,description)")
+      .eq("store_id", storeRow.id)
+      .eq("is_active", true)
+      .order("created_at", { ascending: true });
+    if (deliveryError) throw deliveryError;
+    deliveryServices = (deliveryRows || []).map(row => {
+      const company = row.delivery_companies || {};
+      return {
+        id: row.id,
+        name: company.name || row.custom_company_name || "Delivery provider",
+        logoUrl: company.logo_url || "",
+        phone: row.delivery_contact_phone || company.phone || "",
+        website: company.website || "",
+        description: row.delivery_description || company.description || "",
+        fee: Number(row.delivery_fee) || 0,
+        estimated: row.estimated_delivery || "",
+        coverage: row.coverage_areas || [],
+        trackingUrl: row.tracking_url || "",
+        instructions: row.instructions || ""
+      };
+    });
+    selectedDeliveryServiceId = deliveryServices[0]?.id || null;
+    renderDeliveryServiceOptions();
 
     store = {
       biz: storeRow.name || "LinkAm Store",
@@ -697,6 +725,48 @@ function closeCheckout() {
    CHECKOUT SUMMARY
    --------------------------------------------------------- */
 
+
+function selectedDeliveryService() {
+  return deliveryServices.find(service => service.id === selectedDeliveryServiceId) || null;
+}
+
+function renderDeliveryServiceOptions() {
+  const group = document.getElementById("deliveryServiceGroup");
+  const select = document.getElementById("deliveryServiceSelect");
+  if (!group || !select) return;
+  if (!deliveryServices.length) {
+    group.hidden = true;
+    selectedDeliveryServiceId = null;
+    return;
+  }
+  group.hidden = false;
+  select.innerHTML = deliveryServices.map(service =>
+    `<option value="${escapeHTML(service.id)}" ${service.id === selectedDeliveryServiceId ? "selected" : ""}>${escapeHTML(service.name)} — ${money(service.fee)}</option>`
+  ).join("");
+  renderSelectedDeliveryProvider();
+}
+
+function selectDeliveryService(serviceId) {
+  selectedDeliveryServiceId = serviceId || null;
+  renderSelectedDeliveryProvider();
+  renderCheckoutSummary();
+}
+
+function renderSelectedDeliveryProvider() {
+  const container = document.getElementById("selectedDeliveryProvider");
+  if (!container) return;
+  const service = selectedDeliveryService();
+  if (!service) {
+    container.innerHTML = "";
+    return;
+  }
+  const logo = service.logoUrl
+    ? `<img class="selected-delivery-logo" src="${escapeHTML(service.logoUrl)}" alt="${escapeHTML(service.name)} logo">`
+    : `<div class="selected-delivery-logo selected-delivery-placeholder" aria-hidden="true">↗</div>`;
+  const lines = [service.phone ? `Phone: ${service.phone}` : "", service.estimated ? `Estimated delivery: ${service.estimated}` : "", service.coverage.length ? `Coverage: ${service.coverage.join(", ")}` : "", service.website ? `Website: ${service.website}` : "", service.trackingUrl ? `Tracking: ${service.trackingUrl}` : ""].filter(Boolean);
+  container.innerHTML = `${logo}<div class="selected-delivery-copy"><strong>${escapeHTML(service.name)}</strong>${lines.map(line => `<span>${escapeHTML(line)}</span>`).join("")}${service.instructions ? `<span>${escapeHTML(service.instructions)}</span>` : ""}</div>`;
+}
+
 function renderCheckoutSummary() {
 
   const summary =
@@ -744,20 +814,12 @@ function renderCheckoutSummary() {
     }).join("");
 
 
+  const delivery = selectedDeliveryService();
+  const deliveryFee = delivery ? delivery.fee : 0;
   summary.innerHTML = `
-
     ${lines}
-
-    <div class="summary-total">
-
-      <span>Total</span>
-
-      <span>
-        ${money(total)}
-      </span>
-
-    </div>
-
+    <div class="delivery-fee-line"><span>Delivery${delivery ? " · " + escapeHTML(delivery.name) : ""}</span><strong>${money(deliveryFee)}</strong></div>
+    <div class="summary-total"><span>Total</span><span>${money(total + deliveryFee)}</span></div>
   `;
 
 }
@@ -798,13 +860,17 @@ async function submitOrder() {
       return { product_id: product.id, quantity: item.qty };
     });
 
-    const { data, error } = await window.linkamSupabase.rpc("create_store_order", {
+    const delivery = selectedDeliveryService();
+    const rpcName = delivery ? "create_store_order_with_delivery" : "create_store_order";
+    const rpcArgs = {
       p_store_slug: slug,
       p_customer_name: name,
       p_customer_phone: phone,
       p_delivery_address: address,
       p_items: items
-    });
+    };
+    if (delivery) rpcArgs.p_delivery_service_id = delivery.id;
+    const { data, error } = await window.linkamSupabase.rpc(rpcName, rpcArgs);
     if (error) throw error;
 
     const orderNumber = typeof data === "string" ? data : "Submitted";
@@ -816,7 +882,7 @@ async function submitOrder() {
     document.getElementById("customerAddress").value = "";
 
     const success = document.getElementById("orderSuccess");
-    success.innerHTML = `<div class="order-success-card"><h2>Order received!</h2><p>Your order number is <strong>${escapeHTML(orderNumber)}</strong>.</p><p>Your order has been sent to the store. The vendor will contact you about confirmation and delivery. <strong>Payment has not been collected through LinkAm yet.</strong></p><button type="button" onclick="document.getElementById('orderSuccess').hidden=true">Continue shopping</button></div>`;
+    success.innerHTML = `<div class="order-success-card"><h2>Order received!</h2><p>Your order number is <strong>${escapeHTML(orderNumber)}</strong>.</p><p>Your order has been sent to the store${delivery ? " with " + escapeHTML(delivery.name) + " selected for delivery" : ""}. The vendor will contact you about confirmation and delivery. <strong>Payment has not been collected through LinkAm yet.</strong></p><button type="button" onclick="document.getElementById('orderSuccess').hidden=true">Continue shopping</button></div>`;
     success.hidden = false;
   } catch (error) {
     console.error("Order submission failed:", error);
